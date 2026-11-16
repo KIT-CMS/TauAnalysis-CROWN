@@ -24,3 +24,6 @@ LUMI_PB = {
 # the split weight is 1 / ERA_SPLIT_FRACTION, the lumi share of the era, for every sample
 MC_SPLIT_FRACTION = LUMI_PB["2024"] / (LUMI_PB["2024"] + LUMI_PB["2025"])
 ERA_SPLIT_FRACTION = {"2024": MC_SPLIT_FRACTION, "2025": 1 - MC_SPLIT_FRACTION, "2026": 1 - MC_SPLIT_FRACTION}
+
+# CMS_<analysisID>_ prefix of the analysis-specific Run 3 shifts (datacard names, CAT naming conventions)
+ANALYSIS_ID = "HIG26018"
