@@ -69,8 +69,9 @@ def run(args):
     args.logger.info(f"Era: {era}")
     args.logger.info(f"Shifts: {shifts}")
     args.logger.info(f"Scopes: {scopes}")
-    # configs that are shared between analyses take the analysis name given to generate.py (--analysis)
-    extra = {"analysis": args.analysis.lower()} if "analysis" in inspect.signature(config.build_config).parameters else {}
+    # configs that are shared between analyses take the analysis name (--analysis), version-aware ones the NanoAOD version
+    nanoaod_version = None if getattr(args, "nanoaod_version", "none") == "none" else args.nanoaod_version
+    extra = {k: v for k, v in {"analysis": args.analysis.lower(), "nanoaod_version": nanoaod_version}.items() if k in inspect.signature(config.build_config).parameters}
     for scope in scopes:
         code_generation_config = config.build_config(
             era,

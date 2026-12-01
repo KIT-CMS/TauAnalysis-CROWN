@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import List
 from itertools import product
 
@@ -395,16 +396,15 @@ def build_config(
         },
     )
 
+    # the v14 skims use their own efficiencies once measured (payloads/btag_efficiencies/<era>_v14)
+    btag_eff_dir = lambda era, ch: next(d for d in (f"{era}_{nanoaod_version}", era) if os.path.exists(os.path.join(os.path.dirname(__file__), f"payloads/btag_efficiencies/{d}/{ch}")))
     for ch in ["tt", "mt", "et", "em"]:
         configuration.add_config_parameters(
             ch,
             {
                 "btag_eff_file": EraModifier(
                     {
-                        "2022preEE": f"payloads/btag_efficiencies/2022preEE/{ch}/btag_efficiency.json.gz",
-                        "2022postEE": f"payloads/btag_efficiencies/2022postEE/{ch}/btag_efficiency.json.gz",
-                        "2023preBPix": f"payloads/btag_efficiencies/2023preBPix/{ch}/btag_efficiency.json.gz",
-                        "2023postBPix": f"payloads/btag_efficiencies/2023postBPix/{ch}/btag_efficiency.json.gz",
+                        **{e: f"payloads/btag_efficiencies/{btag_eff_dir(e, ch)}/{ch}/btag_efficiency.json.gz" for e in ["2022preEE", "2022postEE", "2023preBPix", "2023postBPix"]},
                         "2024": f"payloads/btag_efficiencies/2024/{ch}/btag_efficiency.json.gz",
                         "2025": f"payloads/btag_efficiencies/2025/{ch}/btag_efficiency.json.gz",
                         "2026": f"payloads/btag_efficiencies/2025/{ch}/btag_efficiency.json.gz",  # to update later on
