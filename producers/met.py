@@ -139,7 +139,7 @@ with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
         )
 
     # apply to both
-    with defaults(call='''lorentzvector::PropagateToMET({df}, {output}, {input}, "{propagateLeptons}")'''):
+    with defaults(call='''lorentzvector::PropagateToMET({df}, {output}, {input}, {propagateLeptons})'''):
         PropagateLeptonsToMet = Producer(
             input=[q.puppimet_p4_jetcorrected, q.p4_1_uncorrected, q.p4_2_uncorrected, q.p4_1, q.p4_2],
             output=[q.puppimet_p4_leptoncorrected],

@@ -462,12 +462,12 @@ with defaults(scopes=["mt", "et", "tt", "em", "ee", "mm"]):
     )
     mt_1 = Producer(
         call='''quantities::TransverseMass({df}, {output}, {input})''',
-        input=[q.p4_1, q.puppimet_p4_recoilcorrected],
+        input=[q.p4_1, q.puppimet_p4_unclustered_corrected],
         output=[q.mt_1],
     )
     mt_2 = Producer(
         call='''quantities::TransverseMass({df}, {output}, {input})''',
-        input=[q.p4_2, q.puppimet_p4_recoilcorrected],
+        input=[q.p4_2, q.puppimet_p4_unclustered_corrected],
         output=[q.mt_2],
     )
     pt_tt = Producer(

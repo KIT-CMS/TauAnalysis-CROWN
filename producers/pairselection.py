@@ -170,8 +170,8 @@ with defaults(call='''lorentzvector::Build({df}, {output}, {input}, 0)'''):
         LVTau1 = Producer(input=kinematic_vars.Tau_with_corrected_pt_and_mass + [q.dileptonpair], scopes=["tt"])
 
     with defaults(output=[q.p4_1_uncorrected]):  # uncorrected versions of all particles, used for MET propagation
-        LVMu1Uncorrected = Producer(input=kinematic_vars.Muon + [q.dileptonpair], scopes=["mt", "mm"])
-        LVEl1Uncorrected = Producer(input=kinematic_vars.Electron_with_corrected_pt + [q.dileptonpair], scopes=["em", "et", "ee"])
+        LVMu1Uncorrected = Producer(input=[nanoAOD.Muon_pt, *kinematic_vars._nanoAOD_Muon, q.dileptonpair], scopes=["mt", "mm"])
+        LVEl1Uncorrected = Producer(input=kinematic_vars.Electron_with_corrected_pt + [q.dileptonpair], scopes=["em", "et", "ee"]) # fix to real uncorrected 
         LVTau1Uncorrected = Producer(input=kinematic_vars.Tau + [q.dileptonpair], scopes=["tt"])
 
 with defaults(call='''lorentzvector::Build({df}, {output}, {input}, 1)'''):
@@ -181,6 +181,6 @@ with defaults(call='''lorentzvector::Build({df}, {output}, {input}, 1)'''):
         LVTau2 = Producer(input=kinematic_vars.Tau_with_corrected_pt_and_mass + [q.dileptonpair], scopes=["mt", "et", "tt"])
 
     with defaults(output=[q.p4_2_uncorrected]):  # uncorrected versions of all particles, used for MET propagation
-        LVMu2Uncorrected = Producer(input=kinematic_vars.Muon + [q.dileptonpair], scopes=["mm", "em"])
+        LVMu2Uncorrected = Producer(input=[nanoAOD.Muon_pt, *kinematic_vars._nanoAOD_Muon, q.dileptonpair],scopes=["mm", "em"])
         LVEl2Uncorrected = Producer(input=kinematic_vars.Electron_with_corrected_pt + [q.dileptonpair], scopes=["ee"])
         LVTau2Uncorrected = Producer(input=kinematic_vars.Tau + [q.dileptonpair], scopes=["mt", "et", "tt"])
