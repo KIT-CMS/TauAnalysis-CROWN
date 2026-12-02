@@ -59,7 +59,7 @@ namespace ml_sm {
         return df3;
     };
 
-    // Computes event parity as float (event % 2) and skips redefinition if present.
+    // Computes event parity as float (event % 4, the fold id of the fold-combined models) and skips redefinition if present.
     inline ROOT::RDF::RNode
     EventParity(
         ROOT::RDF::RNode df,
@@ -74,7 +74,7 @@ namespace ml_sm {
         return df.Define(
             outputname,
                 [](unsigned long long event) {
-                    auto result = static_cast<float>(event % 2);
+                    auto result = static_cast<float>(event % 4);
                     Logger::get("EventParity")
                         ->debug("Casting {} to {}", event, result);
                     return result;
