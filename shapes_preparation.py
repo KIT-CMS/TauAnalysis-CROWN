@@ -151,11 +151,9 @@ def add_selection(
                     "2016postVFP": ["trg_single_mu22", "trg_single_mu22_tk", "trg_single_mu22_eta2p1", "trg_single_mu22_tk_eta2p1"],
                     "2017": ["trg_single_mu27"],
                     "2018": ["trg_single_mu24", "trg_single_mu27"],
-                    # mutau cross-trigger switches from HPS to PNet only in 2025 (unlike
-                    # the tt doubletau trigger, which switches already in 2024)
-                    **{era: ["trg_single_mu24", "trg_cross_mu20tau27_hps"] for era in [*DOUBLETAU_HPS_ERAS, "2024"]},
+                    **{era: ["trg_single_mu24", "trg_cross_mu20tau27_hps"] for era in DOUBLETAU_HPS_ERAS},
                 },
-                default=["trg_single_mu24", "trg_cross_mu20tau27_pnet"],  # 2025, 2026
+                default=["trg_single_mu24", "trg_cross_mu20tau27_pnet"],  # 2024, 2025, 2026
             ),
         },
     )
@@ -180,11 +178,9 @@ def add_selection(
                 {
                     "2017": ["trg_single_ele32", "trg_single_ele35"],
                     "2018": ["trg_single_ele35", "trg_single_ele32"],
-                    # eletau cross-trigger switches from HPS to PNet only in 2025 (unlike
-                    # the tt doubletau trigger, which switches already in 2024)
-                    **{era: ["trg_single_ele30", "trg_cross_ele24tau30_hps"] for era in [*DOUBLETAU_HPS_ERAS, "2024"]},
+                    **{era: ["trg_single_ele30", "trg_cross_ele24tau30_hps"] for era in DOUBLETAU_HPS_ERAS},
                 },
-                default=["trg_single_ele30", "trg_cross_ele24tau30_pnet"],  # 2025, 2026
+                default=["trg_single_ele30", "trg_cross_ele24tau30_pnet"],  # 2024, 2025, 2026
             ),
         },
     )
