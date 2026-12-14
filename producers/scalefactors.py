@@ -560,6 +560,19 @@ SingleMuonTriggerSF_em = Producer(
     output=[q.trg_wgt],
     scopes=["em"],
 )
+# mm/ee: single lepton trigger matched to the leading lepton (leg 1)
+SingleMuonTriggerSF_mm = Producer(
+    call='''physicsobject::muon::scalefactor::Trigger({df}, correctionManager, {output}, {input}, "{trigger_single_flag}", "{muon_sf_file}", "NUM_IsoMu24_DEN_CutBasedIdTight_and_PFIsoTight", "{trigger_muon_variation}")''',
+    input=[q.pt_1, q.eta_1],
+    output=[q.trg_wgt],
+    scopes=["mm"],
+)
+SingleElectronTriggerSF_ee = Producer(
+    call='''physicsobject::electron::scalefactor::Trigger({df}, correctionManager, {output}, {input}, "{trigger_single_flag}", "{singleelctron_trigger_era}", "{trigger_electron_single_path}", "{singleelectron_trigger_sf_file}", "Electron-HLT-SF", "{trigger_electron_variation}")''',
+    input=[q.pt_1, q.eta_1],
+    output=[q.trg_wgt],
+    scopes=["ee"],
+)
 
 TauCrossTriggerSF_Leg = Producer(
     call='''physicsobject::tau::scalefactor::Trigger({df}, correctionManager, {output}, {input}, "{trigger_cross_flag}", "{tau_sf_file}", "tau_trigger", "{trigger_tau_trigger_name}", "{ditau_trigger_wp}", "sf", "{trigger_tau_variation}")''',

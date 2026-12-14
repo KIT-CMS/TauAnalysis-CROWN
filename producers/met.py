@@ -188,6 +188,7 @@ with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
     with defaults(call='''lorentzvector::GetPhi({df}, {output}, {input})'''):
         MetPhi = Producer(input=[q.puppimet_p4_recoilcorrected], output=[q.puppimetphi])
         MetPhi_Run3 = Producer(input=[q.puppimet_p4_unclustered_corrected], output=[q.puppimetphi])
+        MetPhi_norec = Producer(input=[q.puppimet_p4_leptoncorrected], output=[q.puppimetphi_norec])
         PFMetPhi = Producer(input=[q.pfmet_p4_recoilcorrected], output=[q.pfmetphi])
 
     with defaults(call=None, input=None, output=None):
@@ -200,6 +201,7 @@ with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
                 MetPt_Run3,
                 MetPhi_Run3,
                 MetPt_norec,
+                MetPhi_norec,
             ],
         )
         MetCorrections_v12 = ProducerGroup(
@@ -211,6 +213,7 @@ with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
                 MetPt_Run3,
                 MetPhi_Run3,
                 MetPt_norec,
+                MetPhi_norec,
             ],
         )
         PFMetCorrections = ProducerGroup(

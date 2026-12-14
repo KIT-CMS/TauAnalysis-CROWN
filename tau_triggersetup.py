@@ -916,10 +916,18 @@ def add_diTauTriggerSetup(configuration: Configuration, nanoaod_version: str = N
         },
     )
     configuration.add_config_parameters(
-        ["em"],
+        ["em", "mm"],
         {
             "trigger_single_flag": "trg_single_mu24",
             "trigger_muon_variation": "nominal",
+        },
+    )
+    configuration.add_config_parameters(
+        ["ee"],
+        {
+            "trigger_single_flag": "trg_single_ele30",
+            "trigger_electron_single_path": "HLT_SF_Ele30_MVAiso90ID",
+            "trigger_electron_variation": "sf",
         },
     )
     configuration.add_config_parameters(

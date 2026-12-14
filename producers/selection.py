@@ -36,7 +36,7 @@ with defaults(
 # preselection: kinematics, trigger and jet veto map
 ##############################################################################
 
-with defaults(scopes=["et", "mt", "tt", "em"]):
+with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
     # offline lepton/tau pt thresholds matching the trigger turn-on plateau
     PreselLepPt_1 = Producer(
         call='''event::quantity::GreaterFlag<float>({df}, {output}, {input}, {presel_lep_pt_1})''',
@@ -61,7 +61,7 @@ with defaults(scopes=["et", "mt", "tt", "em"]):
 # lepton vetoes
 ##############################################################################
 
-with defaults(scopes=["et", "mt", "tt", "em"]):
+with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
     # `extraelec_veto == 0`, `extramuon_veto == 0`, `dilepton_veto = 0`
     with defaults(
         call='''event::quantity::EqualFlag<bool>({df}, {output}, {input}, 0)'''
@@ -1228,10 +1228,13 @@ def build_trigger_or_flag(scope, flagnames, output):
 
 with defaults(scopes=["mm"], call='''event::CombineFlags({df}, {output}, {input}, "all_of")'''):
     SR_mask_mm = Producer(
-        input=[q.selcut_os, q.selcut_presel_trigger], output=[q.SR_mask]
+        input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_jet_veto, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask]
     )
+    # Run 2 n-tuples have no jet veto map flag
+    SR_mask_mm_Run2 = Producer(input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask])
 
 with defaults(scopes=["ee"], call='''event::CombineFlags({df}, {output}, {input}, "all_of")'''):
     SR_mask_ee = Producer(
-        input=[q.selcut_os, q.selcut_presel_trigger], output=[q.SR_mask]
+        input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_jet_veto, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask]
     )
+    SR_mask_ee_Run2 = Producer(input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask])

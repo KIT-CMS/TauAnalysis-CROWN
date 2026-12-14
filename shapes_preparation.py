@@ -561,8 +561,11 @@ def add_selection(
             [
                 selection.ChargeProduct,
                 selection.OppositeSignFlag,
+                *([] if era in RUN2_ERAS else [selection.JetVetoMapFlag]),
+                selection.NoExtraElectronFlag,
+                selection.NoExtraMuonFlag,
                 *_presel_trigger_producers(configuration, "mm", era),
-                selection.SR_mask_mm,
+                selection.SR_mask_mm_Run2 if era in RUN2_ERAS else selection.SR_mask_mm,
             ],
         )
         configuration.add_outputs(["mm"], [q.SR_mask])
@@ -573,8 +576,11 @@ def add_selection(
             [
                 selection.ChargeProduct,
                 selection.OppositeSignFlag,
+                *([] if era in RUN2_ERAS else [selection.JetVetoMapFlag]),
+                selection.NoExtraElectronFlag,
+                selection.NoExtraMuonFlag,
                 *_presel_trigger_producers(configuration, "ee", era),
-                selection.SR_mask_ee,
+                selection.SR_mask_ee_Run2 if era in RUN2_ERAS else selection.SR_mask_ee,
             ],
         )
         configuration.add_outputs(["ee"], [q.SR_mask])
@@ -660,7 +666,7 @@ def restrict_selection_shifts(configuration, scopes, shifts=None):
 def _add_normalization_and_weight(configuration, era: str, sample: str) -> None:
     scopes_list = list(configuration.selected_scopes)
     if sample not in ["data", "embedding", "embedding_mc"]: #don't apply normalisation
-        weight_scopes = [s for s in scopes_list if s in ("et", "mt", "tt", "em")]
+        weight_scopes = scopes_list
         if sample in STXS_SAMPLES and era not in RUN2_ERAS:
             ggh = sample in GGH_SAMPLES
             reweight = [
@@ -696,13 +702,10 @@ def _add_normalization_and_weight(configuration, era: str, sample: str) -> None:
                     "puweight_type": EraModifier(weight_producers.PUWEIGHT_TYPE, default="double"),
                 },
             )
+            configuration.add_producers(scope, [weight_switch[scope].get(era)])
+            configuration.add_outputs(scope, [q.weight, *([] if era in RUN2_ERAS or scope in ["mm", "ee"] else [q.weight_no_btag])])
             if scope in ["et", "mt", "tt", "em"]:
-                configuration.add_producers(scope, [weight_switch[scope].get(era)])
-                configuration.add_outputs(scope, [q.weight, *([] if era in RUN2_ERAS else [q.weight_no_btag])])
                 _resolve_templated_quantities(configuration, scope, weight_producers.TEMPLATED_QUANTITY_PRODUCERS)
-            else:
-                configuration.add_producers(scope, [weight_producers.ConstantWeight])
-                configuration.add_outputs(scope, [q.weight])
     else:
         configuration.add_producers(
             scopes_list,
