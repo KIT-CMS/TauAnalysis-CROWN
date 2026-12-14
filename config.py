@@ -46,7 +46,7 @@ def build_config(
         available_scopes,
     )
 
-    measure_btag_efficiency = False
+    measure_btag_efficiency = True
 
     ###########################
     ####### Parameters ########
