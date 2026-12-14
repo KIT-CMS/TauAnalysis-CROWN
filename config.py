@@ -950,7 +950,7 @@ def build_config(
             # electron selection
             # here pt cut lower for additional objects, then the main one is managed by the trigger
             "electron_index_in_pair": 0,
-            "second_electron_index_in_pair": 0,
+            "second_electron_index_in_pair": 1,
             "min_ele_pt": 15.0,
             "max_ele_eta": 2.5,
             "max_ele_iso": 0.5,
@@ -1240,6 +1240,7 @@ def build_config(
             muons.VetoMuons,
             muons.VetoSecondMuon,
             muons.ExtraMuonsVeto,
+            electrons.ExtraElectronsVeto,
             muons.NumberOfGoodMuons,
             pairselection.ZMuMuPairSelection,
             pairselection.GoodMuMuPairFilter,
@@ -1251,6 +1252,7 @@ def build_config(
             genparticles.MuMuGenPairQuantities,
             scalefactors.MuonIDIso_SF,
             triggers.MuMuGenerateSingleMuonTriggerFlags,
+            scalefactors.SingleMuonTriggerSF_mm,
         ],
     )
     configuration.add_producers(
@@ -1287,8 +1289,9 @@ def build_config(
             electrons.VetoElectrons,
             electrons.VetoSecondElectron,
             electrons.ExtraElectronsVeto,
+            muons.ExtraMuonsVeto,
             electrons.NumberOfGoodElectrons,
-            pairselection.ElElPairSelection,
+            pairselection.ZElElPairSelection,
             pairselection.GoodElElPairFilter,
             pairselection.LVEl1,
             pairselection.LVEl2,
@@ -1299,6 +1302,7 @@ def build_config(
             scalefactors.EleID_SF,
             triggers.ElElGenerateSingleElectronTriggerFlags,
             triggers.ElElGenerateDoubleMuonTriggerFlags,
+            scalefactors.SingleElectronTriggerSF_ee,
         ],
     )
     configuration.add_producers(
@@ -1396,6 +1400,8 @@ def build_config(
         ("global", RemoveProducer, [jets.JetVetoMapVeto], {"eras": RUN2_ERAS}),
         # no trigger scale factors on data (Run 3; the Run 2 ones are removed above)
         (["em"], RemoveProducer, [scalefactors.SingleMuonTriggerSF_em], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
+        (["mm"], RemoveProducer, [scalefactors.SingleMuonTriggerSF_mm], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
+        (["ee"], RemoveProducer, [scalefactors.SingleElectronTriggerSF_ee], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
         (["mt"], RemoveProducer, [scalefactors.MuTauTriggerSF], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
         (["et"], RemoveProducer, [scalefactors.EleTauTriggerSF], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
         (["tt"], RemoveProducer, [scalefactors.TauTauTriggerSF], {"samples": ["data"], "exclude_eras": RUN2_ERAS}),
@@ -1405,6 +1411,8 @@ def build_config(
         (["et"], RemoveProducer, [scalefactors.EleTauTriggerSF], {"eras": RUN2_ERAS}),
         (["tt"], RemoveProducer, [triggers.TTGenerateDoubleTauJetTriggerFlags, scalefactors.TauTauTriggerSF], {"eras": RUN2_ERAS}),
         (["em"], RemoveProducer, [scalefactors.SingleMuonTriggerSF_em], {"eras": RUN2_ERAS}),
+        (["mm"], RemoveProducer, [scalefactors.SingleMuonTriggerSF_mm], {"eras": RUN2_ERAS}),
+        (["ee"], RemoveProducer, [scalefactors.SingleElectronTriggerSF_ee], {"eras": RUN2_ERAS}),
 
         # embedding triggers (Run 2 only; cross-trigger flags/SFs are now in the default mt/et producer lists for all eras)
         (["mt"], AppendProducer, [scalefactors.MTGenerateSingleMuonTriggerSF_MC, scalefactors.PrivateMuonIDSF_1_MC, scalefactors.PrivateMuonIsoSF_1_MC], {"exclude_samples": DATA_ONLY, "eras": RUN2_ERAS}),
@@ -1485,6 +1493,8 @@ def build_config(
                 scopes,
                 q.prefiring_wgt,
             )
+        configuration.add_producers("global", [genparticles.GenBosonPt, genparticles.GenBosonPhi])
+        configuration.add_outputs(["mm", "ee"], [q.genbosonpt, q.genbosonphi])
 
     configuration.add_outputs(
         "mt",
@@ -1499,6 +1509,8 @@ def build_config(
         "mm",
         [
             triggers.MuMuGenerateSingleMuonTriggerFlags.output_group,
+            q.extramuon_veto,
+            q.extraelec_veto,
             ] + [p for p in used(pairquantities.MuMuPairQuantities, "mm")
         ],
     )
@@ -1526,6 +1538,7 @@ def build_config(
         [
             triggers.ElElGenerateSingleElectronTriggerFlags.output_group,
             triggers.ElElGenerateDoubleMuonTriggerFlags.output_group,
+            q.extramuon_veto,
             q.extraelec_veto,
             ] + [p for p in used(pairquantities.ElElPairQuantities, "ee")
         ],
@@ -1566,7 +1579,9 @@ def build_config(
             ],
         )
     else:
-        configuration.add_outputs(["et", "mt", "tt", "em"], [q.trg_wgt])
+        configuration.add_outputs(["et", "mt", "tt", "em", "mm", "ee"], [q.trg_wgt])
+        configuration.add_outputs("mm", scalefactors.MuonIDIso_SF.get_outputs("mm"))
+        configuration.add_outputs("ee", scalefactors.EleID_SF.get_outputs("ee"))
         configuration.add_outputs(
             "mt",
             [

@@ -5,6 +5,7 @@ from code_generation.quantity import NanoAODQuantity
 # If you want to set a different name explicitly, you can do so by passing an specific name as a string.
 
 puppimet_norec = Quantity()
+puppimetphi_norec = Quantity()
 
 # run dependent denitions
 tau_IDvsEle = Quantity()
@@ -146,6 +147,8 @@ recoil_genboson_p4_vec = Quantity()
 genboson_p4 = Quantity()
 visgenboson_p4 = Quantity()
 genbosonmass = Quantity()
+genbosonpt = Quantity()
+genbosonphi = Quantity()
 puppimet_p4 = Quantity()
 puppimet_p4_leptoncorrected = Quantity()
 puppimet_p4_jetcorrected = Quantity()
@@ -592,6 +595,9 @@ weight_norm_pileup = Quantity()
 weight_ele_id = Quantity()
 weight_mu_id = Quantity()
 weight_mu_iso = Quantity()
+weight_mu_id_1 = Quantity()
+weight_mu_iso_1 = Quantity()
+weight_lepton_id = Quantity()
 weight_genuine_tau_1 = Quantity()
 weight_genuine_tau_2 = Quantity()
 weight_vsjet_sf_1 = Quantity()

@@ -16,7 +16,7 @@ with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"], call='''event::quanti
 # normalization: xsec / nevents * sign(genWeight) / negative fraction * lumi * pileup
 ##############################################################################
 
-with defaults(scopes=["et", "mt", "tt", "em"]):
+with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
     GenWeightSign = Producer(call='''event::quantity::Sign<float>({df}, {output}, {input})''', input=[nanoAOD.genWeight], output=[q.weight_gen_sign_before_norm])
     NormalizedGenWeightSign = Producer(
         call='''event::quantity::Divide<double,double>({df}, {output}, {input})''',
@@ -76,6 +76,14 @@ with defaults(call='''event::quantity::Product<double,double>({df}, {output}, {i
         EleID_em = Producer(input=[q.weight_norm_pileup, q.id_wgt_ele_wp90iso_1], output=[q.weight_ele_id])
         MuID_em = Producer(input=[q.weight_ele_id, q.id_wgt_mu_2], output=[q.weight_mu_id])
         MuIso_em = Producer(input=[q.weight_mu_id, q.iso_wgt_mu_2], output=[q.weight_mu_iso])
+    with defaults(scopes=["mm"]):
+        MuID_mm_1 = Producer(input=[q.weight_norm_pileup, q.id_wgt_mu_1], output=[q.weight_mu_id_1])
+        MuIso_mm_1 = Producer(input=[q.weight_mu_id_1, q.iso_wgt_mu_1], output=[q.weight_mu_iso_1])
+        MuID_mm_2 = Producer(input=[q.weight_mu_iso_1, q.id_wgt_mu_2], output=[q.weight_mu_id])
+        MuIso_mm_2 = Producer(input=[q.weight_mu_id, q.iso_wgt_mu_2], output=[q.weight_lepton_id])
+    with defaults(scopes=["ee"]):
+        EleID_ee_1 = Producer(input=[q.weight_norm_pileup, q.id_wgt_ele_wp90iso_1], output=[q.weight_ele_id])
+        EleID_ee_2 = Producer(input=[q.weight_ele_id, q.id_wgt_ele_wp90iso_2], output=[q.weight_lepton_id])
 
 # producers with a templated input quantity, resolved by shapes_preparation.py
 TEMPLATED_QUANTITY_PRODUCERS = [VsJetSF_1, VsJetSF_2, VsMu_et, VsMu_mt, VsEle_2, VsMu_tt_1, VsMu_tt_2, VsEle_tt_1, VsEle_tt_2]
@@ -93,7 +101,11 @@ with defaults(scopes=["em"], call='''event::quantity::Product<double,double>({df
     Trigger_em = Producer(input=[q.weight_mu_iso, q.trg_wgt], output=[q.weight_trigger])
     NoTrigger_em = Producer(input=[q.weight_mu_iso, q.weight_one], output=[q.weight_trigger])
     Weight_em_Run2 = Producer(input=[q.weight_reweighted, q.weight_one], output=[q.weight])
-with defaults(scopes=["et", "mt", "tt", "em"]):
+with defaults(scopes=["mm", "ee"], call='''event::quantity::Product<double,double>({df}, {output}, {input})'''):
+    Trigger_ll = Producer(input=[q.weight_lepton_id, q.trg_wgt], output=[q.weight_trigger])
+    # no b-tag weight in the dilepton control regions
+    Weight_ll = Producer(input=[q.weight_reweighted, q.wgt_sample_split], output=[q.weight])
+with defaults(scopes=["et", "mt", "tt", "em", "mm", "ee"]):
     # process-dependent reweighting: Z pT of the DY-like samples (Run 3), top pT of ttbar, 1 for the others
     ZPtReweight = Producer(call='''event::quantity::Product<double,float>({df}, {output}, {input})''', input=[q.weight_trigger, q.zPtReweightWeight], output=[q.weight_reweighted])
     # top pT: the nominal factor to the power top_pt_exponent (1 nominal, 2 up, 0 down)
@@ -119,6 +131,8 @@ _ids = {
     "mt": _tau_2 + [MuID_mt, MuIso_mt, VsJet_mt, VsMu_mt, VsEle_2],
     "tt": _tau_12 + [VsJet_tt_1, VsJet_tt_2, VsMu_tt_1, VsMu_tt_2, VsEle_tt_1, VsEle_tt_2],
     "em": [EleID_em, MuID_em, MuIso_em],
+    "mm": [MuID_mm_1, MuIso_mm_1, MuID_mm_2, MuIso_mm_2],
+    "ee": [EleID_ee_1, EleID_ee_2],
 }
 _trigger = {"et": Trigger_ettt, "mt": Trigger_ettt, "tt": Trigger_ettt, "em": Trigger_em}
 _no_trigger = {"et": NoTrigger_ettt, "mt": NoTrigger_ettt, "tt": NoTrigger_ettt, "em": NoTrigger_em}
@@ -130,6 +144,10 @@ def weight_switches(reweight):
     groups, right after the trigger step, since the call order inside a group is not visible to producers outside of it."""
     switches = {}
     with defaults(call=None, input=None, output=None):
+        for scope in ("mm", "ee"):
+            run3 = ProducerGroup(name=f"Weight{scope.upper()}_Run3", scopes=[scope], subproducers=_norm + _ids[scope] + [Trigger_ll, *reweight, Weight_ll])
+            # Run 2 dilepton weights are not implemented: constant 1
+            switches[scope] = type(f"Weight{scope.upper()}Switch", (SwitchProducer,), {"run2": ConstantWeight, "run3": run3})
         for scope in ("et", "mt", "tt", "em"):
             run3 = ProducerGroup(
                 name=f"Weight{scope.upper()}_Run3", scopes=[scope],
