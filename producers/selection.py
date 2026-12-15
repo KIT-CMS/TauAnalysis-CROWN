@@ -1226,15 +1226,45 @@ def build_trigger_or_flag(scope, flagnames, output):
     )
 
 
-with defaults(scopes=["mm"], call='''event::CombineFlags({df}, {output}, {input}, "all_of")'''):
-    SR_mask_mm = Producer(
-        input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_jet_veto, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask]
-    )
-    # Run 2 n-tuples have no jet veto map flag
-    SR_mask_mm_Run2 = Producer(input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask])
+_region_inputs_ll = [q.selcut_os, q.selcut_presel_trigger, q.selcut_jet_veto, q.selcut_no_extraelec, q.selcut_no_extramuon]
+# Run 2 n-tuples have no jet veto map flag
+_region_inputs_ll_Run2 = [inp for inp in _region_inputs_ll if inp is not q.selcut_jet_veto]
+with defaults(scopes=["mm", "ee"], call='''event::CombineFlags({df}, {output}, {input}, "all_of")'''):
+    SR_mask_ll = Producer(input=_region_inputs_ll, output=[q.SR_mask])
+    SR_mask_ll_Run2 = Producer(input=_region_inputs_ll_Run2, output=[q.SR_mask])
+    SR_mask_ss_ll = Producer(input=[q.selcut_ss if inp is q.selcut_os else inp for inp in _region_inputs_ll], output=[q.SR_mask_ss])
+    SR_mask_ss_ll_Run2 = Producer(input=[q.selcut_ss if inp is q.selcut_os else inp for inp in _region_inputs_ll_Run2], output=[q.SR_mask_ss])
 
-with defaults(scopes=["ee"], call='''event::CombineFlags({df}, {output}, {input}, "all_of")'''):
-    SR_mask_ee = Producer(
-        input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_jet_veto, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask]
+
+class SRMaskLLSwitch(SwitchProducer):
+    run2 = SR_mask_ll_Run2
+    run3 = SR_mask_ll
+
+
+class SRMaskSsLLSwitch(SwitchProducer):
+    run2 = SR_mask_ss_ll_Run2
+    run3 = SR_mask_ss_ll
+
+
+# T: both leptons from tau decays (gen_match 4 in mm, 3 in ee), L: everything else
+with defaults(scopes=["mm", "ee"]):
+    _gen_category_T_leg1_ll = Producer(
+        call='''event::quantity::EqualFlag<int>({df}, {output}, {input}, {tau_lepton_gen_match})''',
+        input=[q.gen_match_1],
+        output=[Quantity("gen_category_T_leg1_ll")],
     )
-    SR_mask_ee_Run2 = Producer(input=[q.selcut_os, q.selcut_presel_trigger, q.selcut_no_extraelec, q.selcut_no_extramuon], output=[q.SR_mask])
+    _gen_category_T_leg2_ll = Producer(
+        call='''event::quantity::EqualFlag<int>({df}, {output}, {input}, {tau_lepton_gen_match})''',
+        input=[q.gen_match_2],
+        output=[Quantity("gen_category_T_leg2_ll")],
+    )
+    gen_category_T_ll = Producer(
+        call='''event::CombineFlags({df}, {output}, {input}, "all_of")''',
+        input=[_gen_category_T_leg1_ll.output[0], _gen_category_T_leg2_ll.output[0]],
+        output=[q.gen_category_T],
+    )
+    gen_category_L_ll = Producer(
+        call='''event::CombineFlags({df}, {output}, {input}, "none_of")''',
+        input=[q.gen_category_T],
+        output=[q.gen_category_L],
+    )
