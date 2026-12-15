@@ -499,7 +499,11 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
         "p1_trigger_particle_id": 15,
         "p2_trigger_particle_id": 15,
         "max_deltaR_triggermatch": 0.4,
+        "p1_l1ptcut": -1,
+        "p2_l1ptcut": -1,
     }
+    # data has L1_DoubleIsoTau32er2p1 prescaled away, MC does not (l1_fix_v2 slides)
+    doubletau_trigger_run3_l1 = {"p1_l1ptcut": 34, "p2_l1ptcut": 34}
     
     configuration.add_config_parameters(
         ["tt"],
@@ -518,6 +522,7 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
                                 "p1_filterbit": "1, 4, 11",
                                 "p2_filterbit": "1, 4, 11",
                                 **doubletau_trigger_defaults,
+                                **doubletau_trigger_run3_l1,
                             },
                         ]
                         for era in ["2024", "2025", "2026"]
@@ -643,6 +648,7 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
                         "p1_filterbit": "3, 7",
                         "p2_filterbit": "3, 7",
                         **doubletau_trigger_defaults,
+                        **doubletau_trigger_run3_l1,
                     },
                 ],
             ),

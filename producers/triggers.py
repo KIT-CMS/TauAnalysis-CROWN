@@ -52,9 +52,23 @@ with defaults(output="flagname"):
             EMGenerateCrossTriggerFlags = EVP(scopes=["em"], vec_config="elmu_cross_trigger")
             ETGenerateCrossTriggerFlags = EVP(scopes=["et"], vec_config="eltau_cross_trigger")
             MTGenerateCrossTriggerFlags = EVP(scopes=["mt"], vec_config="mutau_cross_trigger")
-            TTGenerateDoubleTauTriggerFlags = EVP(scopes=["tt"], vec_config="doubletau_trigger")
             MuMuGenerateDoubleMuonTriggerFlags = EVP(scopes=["mm"], vec_config="doublemuon_trigger")
             ElElGenerateDoubleMuonTriggerFlags = EVP(scopes=["ee"], vec_config="doubleelectron_trigger")
+    with defaults(
+        call='''trigger::experimental::ObjectFlag(
+            {df},
+            {output},
+            {input_vec},
+            "{hlt_path}",
+            {vec_open}{p1_ptcut}, {p2_ptcut}{vec_close},
+            {vec_open}{p1_etacut}, {p2_etacut}{vec_close},
+            {vec_open}{p1_trigger_particle_id}, {p2_trigger_particle_id}{vec_close},
+            {vec_open}{vec_open}{p1_filterbit}{vec_close}, {vec_open}{p2_filterbit}{vec_close}{vec_close},
+            {max_deltaR_triggermatch},
+            {vec_open}{p1_l1ptcut}, {p2_l1ptcut}{vec_close})''',
+    ):
+        with defaults(input=[q.p4_1, q.p4_2] + TrigObj_collection + [nanoAOD.TrigObj_l1pt]):
+            TTGenerateDoubleTauTriggerFlags = EVP(scopes=["tt"], vec_config="doubletau_trigger")
     with defaults(
         call='''trigger::experimental::ObjectFlag(
             {df},
