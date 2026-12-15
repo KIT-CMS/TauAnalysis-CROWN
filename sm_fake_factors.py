@@ -1,10 +1,11 @@
 from __future__ import annotations  # needed for type annotations in > python 3.7
 
+import os
 from typing import List, Union
 
 from code_generation.friend_trees import FriendTreeConfiguration
 
-from .config import RUN2_ERAS
+from .constants import RUN2_ERAS
 from .producers import fakefactors as ff
 
 # hadronic tau leg index -> suffix of its correction names
@@ -64,6 +65,7 @@ def build_config(
     quantities_map: Union[str, None] = None,
     *,
     analysis: str,
+    nanoaod_version: Union[str, None] = None,
 ) -> FriendTreeConfiguration:
     configuration = FriendTreeConfiguration(
         era,
@@ -78,8 +80,12 @@ def build_config(
 
     for scope in scopes:
         ml = ML.get(scope, {}).get(era) if USE_ML else None
+        payload = (ML_PAYLOADS if ml else PAYLOADS)[scope][era]
+        # samples of another NanoAOD version (e.g. the v14 skims) use <payload>_<version> once it exists
+        if nanoaod_version and os.path.exists(os.path.join(os.path.dirname(__file__), f"{payload}_{nanoaod_version}")):
+            payload = f"{payload}_{nanoaod_version}"
         ff.add_fake_factors(
-            configuration, scope, analysis, era, (ML_PAYLOADS if ml else PAYLOADS)[scope][era], LEGS[scope],
+            configuration, scope, analysis, era, payload, LEGS[scope],
             NON_CLOSURE, "Tight" if era in RUN2_ERAS else "Medium", ml, SPLIT_INFO,
         )
 
