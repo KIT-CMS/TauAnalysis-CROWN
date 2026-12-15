@@ -9,7 +9,7 @@ from code_generation.systematics import SystematicShift
 from .producers import selection as selection
 from .producers import weights as weight_producers
 from .quantities import output as q
-from .constants import GGH_SAMPLES, RUN2_ERAS, STXS_SAMPLES, ZPT_SAMPLES
+from .constants import ERA_SPLIT_FRACTION, GGH_SAMPLES, LUMI_PB, RUN2_ERAS, STXS_SAMPLES, ZPT_SAMPLES
 from .tau_triggersetup import DOUBLETAU_HPS_ERAS
 
 TEMPLATED_QUANTITY_PRODUCERS = [
@@ -605,11 +605,10 @@ def _resolve_templated_quantities(configuration, scope: str, templated_producers
     for producer in templated_producers:
         if scope not in producer.scopes:
             continue
-        producer.input[scope] = [
-            Quantity(template.name.format(**parameters))
-            for template in producer.input[scope]
-        ]
-        for column in producer.input[scope]:
+        # only the templated inputs are replaced: a new Quantity has none of the shifts of the produced ones
+        resolved = [Quantity(t.name.format(**parameters)) if "{" in t.name else None for t in producer.input[scope]]
+        producer.input[scope] = [r or t for r, t in zip(resolved, producer.input[scope])]
+        for column in filter(None, resolved):
             for output_quantity in producer.output:
                 column.adopt(output_quantity, scope)
 
@@ -696,8 +695,8 @@ def _add_normalization_and_weight(configuration, era: str, sample: str) -> None:
                     # everything else (incl. em, with no presel vsEle cut) falls back to VVLoose
                     "vs_ele_wp": "Tight" if scope == "et" else "VVLoose",
                     "vs_jet_wp": EraModifier({era: "Tight" for era in RUN2_ERAS}, default="Medium"),
-                    "luminosity_pb": EraModifier(weight_producers.LUMI_PB),
-                    "mc_campaign_split_factor": EraModifier(weight_producers.MC_CAMPAIGN_SPLIT_FACTOR, default=1.0),
+                    "luminosity_pb": EraModifier(LUMI_PB),
+                    "era_split_fraction": EraModifier(ERA_SPLIT_FRACTION, default=1.0),
                     "puweight_type": EraModifier(weight_producers.PUWEIGHT_TYPE, default="double"),
                 },
             )
