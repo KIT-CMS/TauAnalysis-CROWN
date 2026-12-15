@@ -16,18 +16,13 @@ from .producers import taus as taus
 from .producers import triggers as triggers
 from .quantities import nanoAODv15
 from .quantities import output as q
+from .constants import GGH_SAMPLES, RUN2_ERAS, STXS_SAMPLES, TAU_DECAY_MODES, ZPT_SAMPLES, MC_SPLIT_FRACTION
 from .tau_triggersetup import add_diTauTriggerSetup
 from .variations import add_Variations
 from .tau_embedding_settings import setup_embedding
 from code_generation.configuration import Configuration
 from code_generation.modifiers import EraModifier, SampleModifier
 from code_generation.rules import AppendProducer, RemoveProducer, ReplaceProducer
-
-# hadronic tau decay modes the analysis accepts
-# the selection masks cut on the very same list
-TAU_DECAY_MODES = "0,1,10,11"
-
-RUN2_ERAS = ["2016preVFP", "2016postVFP", "2017", "2018"]
 
 
 def build_config(
@@ -87,6 +82,10 @@ def build_config(
         {
             # noise filters
             "met_filters": default_met_filters,
+
+            # Summer24 MC split between 2024 and 2025/2026
+            "mc_split_fraction": MC_SPLIT_FRACTION,
+            "era_split_seed": 2024,
             
             # for LHE weights
             "muR": 1.0,
@@ -426,9 +425,9 @@ def build_config(
                     "2022postEE": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-22EFGSep23-Summer22EE-NanoAODv12/2025-08-20/btagging.json.gz",
                     "2023preBPix": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-23CSep23-Summer23-NanoAODv12/2025-08-20/btagging.json.gz",
                     "2023postBPix": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-23DSep23-Summer23BPix-NanoAODv12/2025-08-20/btagging.json.gz",
-                    "2024": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15/2026-03-10/btagging.json.gz",
-                    "2025": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-25Prompt-Summer24-NanoAODv15/2026-09-21/btagging.json.gz",
-                    "2026": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-25Prompt-Summer24-NanoAODv15/2026-09-21/btagging.json.gz",
+                    "2024": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-24CDEReprocessingFGHIPrompt-Summer24-NanoAODv15/2026-10-20/btagging.json.gz",
+                    "2025": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-25Prompt-Summer24-NanoAODv15/2026-10-14/btagging.json.gz",
+                    "2026": "/cvmfs/cms-griddata.cern.ch/cat/metadata/BTV/Run3-25Prompt-Summer24-NanoAODv15/2026-10-14/btagging.json.gz",
                 }
             ),
             "btag_sf_variation": "central",
@@ -651,6 +650,14 @@ def build_config(
             # STXS weights
             "ggHNNLOweightsRootfile": "data/htxs/NNLOPS_reweight.root",
             "ggH_generator": "powheg",
+        },
+    )
+    # STXS normalization and LHE scale weights of the signal samples (from https://github.com/KIT-CMS/TAUER/blob/master/analyses/smhtt/common/stxs_tools.py)
+    configuration.add_config_parameters(
+        "global",
+        {
+            "stxs_lhe_scale_nuisances_path": "payloads/normalization/stxs_lhe_scale_nuisances.json",
+            "stxs_lhe_scale_variation": "nominal",
         },
     )
     ###### scope Specifics ######
@@ -1152,7 +1159,7 @@ def build_config(
             event.SampleFlags,
             event.Lumi,
             event.npartons,
-            event.MetFilter, 
+            event.MetFilter,
             event.PUweights,
             event.LHE_Scale_weight,
             event.LHE_PDF_weight,
@@ -1182,7 +1189,6 @@ def build_config(
             genparticles.CalculateGenBosonVector,
             genparticles.CalculateVisGenBosonVector,
             met.MetBasicsSwitch.get(era),
-            event.EvenOddIDFlag,
         ],
     )
     configuration.add_producers(
@@ -1357,6 +1363,8 @@ def build_config(
         ("global", RemoveProducer, [event.PUweights, event.PS_weight], {"samples": DATA_ONLY}),
         ("global", RemoveProducer, [event.LHE_Scale_weight, event.LHE_PDF_weight, event.LHE_alphaS_weight], {"samples": DATA_ONLY + ["diboson"]}),
         (scopes, RemoveProducer, [scalefactors.btaggingWP_SFSwitch.get(era)], {"samples": DATA_ONLY}),
+        # no b-tag efficiency measured for the dilepton control regions so far
+        ([s for s in ["mm", "ee"] if s in scopes], RemoveProducer, [scalefactors.btaggingWP_SFSwitch.get(era)], {"exclude_samples": DATA_ONLY}),
         (scopes, RemoveProducer, [genparticles.GenMatching], {"samples": DATA_ONLY}),
         (["et", "mt", "tt"], RemoveProducer, [scalefactors.TauID_SFSwitch.get(era)], {"samples": DATA_ONLY}),
         (["mt", "em", "mm"], RemoveProducer, [scalefactors.MuonIDIso_SF], {"samples": DATA_ONLY}),
@@ -1371,11 +1379,12 @@ def build_config(
         ("global", AppendProducer, [event.JSONFilter], {"samples": DATA_ONLY}),
         ## producer to add a cut on DYto2L affected by pythia bug where DYto2Tau has been reprocessed
         ("global", AppendProducer, [genparticles.GenDYFlavor, genparticles.GenDYFilter], {"samples": ["dyjets_amcatnlo_ll"]}),
-        (scopes, AppendProducer, [event.ZPtReweighting], {"samples": ["dyjets_powheg", "dyjets_amcatnlo", "dyjets_amcatnlo_ll", "dyjets_amcatnlo_tt", "electroweak_boson"]}),
-        (scopes, AppendProducer, [event.GGH_NNLO_Reweighting, event.GGH_WG1_Uncertainties], {"samples": ["ggh_htautau", "rem_htautau", "rem_higgs"]}),
-        (scopes, AppendProducer, [event.QQH_WG1_Uncertainties], {"samples": ["vbf_htautau", "rem_htautau", "rem_higgs"]}),
+        (scopes, AppendProducer, [event.ZPtReweighting], {"samples": ZPT_SAMPLES}),
+        (scopes, AppendProducer, [event.GGH_NNLO_Reweighting], {"samples": GGH_SAMPLES}),
+        ("global", AppendProducer, [event.STXSNormalization], {"samples": STXS_SAMPLES}),
         (scopes, AppendProducer, [event.TopPtReweightingSwitch.get(era)], {"samples": ["ttbar"]}),
 
+        ("global", ReplaceProducer, [event.LHE_Scale_weight, event.STXSLHEScale], {"samples": STXS_SAMPLES}),
         ("global", ReplaceProducer, [jets.GenJet, jets.GenJet_data], {"samples": DATA_ONLY}),
         ("global", ReplaceProducer, [electrons.ElectronPtCorrectionMCSwitch.get(era), electrons.ElectronPtCorrectionDataSwitch.get(era)], {"samples": DATA_ONLY}),
         (["et", "mt", "tt"], ReplaceProducer, [taus.TauEnergyCorrectionSwitch.get(era, tau_es_version), taus.TauEnergyCorrection_data], {"samples": DATA_ONLY}),
@@ -1412,9 +1421,9 @@ def build_config(
         # Broken sfs file for 2016. If nlo is used, this reweighting is not even needed. !!!
         (scopes, AppendProducer, [event.ZPtReweighting_Run2], {"samples": ["dyjets", "electroweak_boson"], "eras": [e for e in RUN2_ERAS if "2016" not in e]}),
 
-        # separate MC for 2024 and 2025 by even/odd event number
-        ("global", AppendProducer, [event.EvenIDFilter], {"exclude_samples": DATA_ONLY, "eras": ["2024"]}),
-        ("global", AppendProducer, [event.OddIDFilter], {"exclude_samples": ["data", "embedding"], "eras": ["2025", "2026"]}),
+        # separate the Summer24 MC for 2024 and 2025/2026 by luminosity
+        ("global", AppendProducer, [event.EraSplitSeed, event.EraSplitFlag, event.Era2024SplitFilter], {"exclude_samples": DATA_ONLY, "eras": ["2024"]}),
+        ("global", AppendProducer, [event.EraSplitSeed, event.EraSplitFlag, event.Era2025SplitFilter], {"exclude_samples": DATA_ONLY, "eras": ["2025", "2026"]}),
     ]:
         configuration.add_modification_rule(mod_scopes, rule_cls(producers=producers, **rule_filter))
 
@@ -1451,7 +1460,6 @@ def build_config(
             q.npartons,
             nanoAODv15.event,
             q.puweight,
-            q.lhe_scale_weight,
             q.ps_weight,
             q.lhe_pdf_weight,
             q.lhe_alphaS_weight,
@@ -1586,6 +1594,12 @@ def build_config(
                 ] + [p for p in scalefactors.MuonIDIso_SF.get_outputs("em")
             ],
         )
+
+    if sample in STXS_SAMPLES:
+        configuration.add_outputs(scopes, [q.stxs_family, q.stxs_norm_weight, q.weight_lhe_scale])
+    elif sample not in DATA_ONLY:
+        configuration.add_producers("global", [event.ConstantSTXSNormWeight])
+        configuration.add_outputs(scopes, [q.stxs_norm_weight])
 
     if "data" not in sample and "embedding" not in sample:
         configuration.add_outputs(

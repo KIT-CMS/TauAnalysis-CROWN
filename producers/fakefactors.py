@@ -281,7 +281,7 @@ def add_fake_factors(
     # of the failing tau (tt); the fake factors of the legs stay available
     if len(legs) == 1:
         ff_weight = Producer(
-            name=f"FakeFactorWeight_{scope}", call='''event::quantity::Copy<float>({df}, {output}, {input})''',
+            name=f"FakeFactorWeight_{scope}", call='''event::quantity::Rename<float>({df}, {output}, {input})''',
             input=[q.fake_factor_2], output=[q.ff_weight], scopes=[scope],
         )
     else:
