@@ -70,7 +70,7 @@ with defaults(output="flagname"):
         with defaults(input=[q.p4_1, q.p4_2] + TrigObj_collection + [nanoAOD.TrigObj_l1pt]):
             TTGenerateDoubleTauTriggerFlags = EVP(scopes=["tt"], vec_config="doubletau_trigger")
     with defaults(
-        call='''trigger::experimental::ObjectFlag(
+        call='''trigger::ObjectFlag(
             {df},
             {output},
             {input_vec},
