@@ -198,6 +198,9 @@ with defaults(scopes=["global"]):
         input=[q.genboson_p4],
         output=[q.genbosonmass],
     )
+    # full gen boson pT and phi, the recoil correction inputs, for the dilepton control regions
+    GenBosonPt = Producer(call='''lorentzvector::GetPt({df}, {output}, {input})''', input=[q.genboson_p4], output=[q.genbosonpt])
+    GenBosonPhi = Producer(call='''lorentzvector::GetPhi({df}, {output}, {input})''', input=[q.genboson_p4], output=[q.genbosonphi])
 
 ##############
 ## DY bug samples

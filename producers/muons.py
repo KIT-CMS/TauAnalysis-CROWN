@@ -134,7 +134,8 @@ ExtraMuonsVeto = Producer(
         "mt": [q.veto_muons_mask],
         "tt": [q.base_muons_mask],
         "mm": [q.veto_muons_mask_2],
+        "ee": [q.base_muons_mask],
     },
     output=[q.extramuon_veto],
-    scopes=["em", "et", "mt", "tt", "mm"],
+    scopes=["em", "et", "mt", "tt", "mm", "ee"],
 )
