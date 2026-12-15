@@ -182,21 +182,11 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
                                 "p1_filterbit": 1,
                                 "p2_filterbit": "1, 4, 13",
                                 **mutau_cross_trigger_defaults,
+                                "p2_etacut": 2.3,
                             },
                         ]
-                        for era in ["2025", "2026"]
+                        for era in ["2024", "2025", "2026"]
                     },
-                    "2024": [
-                        {
-                            "flagname": "trg_cross_mu20tau27_hps",
-                            "hlt_path": "HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1",
-                            "p1_ptcut": 20,
-                            "p2_ptcut": 32,
-                            "p1_filterbit": 1,
-                            "p2_filterbit": "3, 13",
-                            **mutau_cross_trigger_defaults,
-                        },
-                    ],
                     "2018": [
                         {
                             "flagname": "trg_cross_mu20tau27_hps",
@@ -343,27 +333,14 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
                                 "p1_ptcut": 25,
                                 "p2_ptcut": 35,
                                 "p1_etacut": 2.1,
-                                "p2_etacut": 2.1,
+                                "p2_etacut": 2.3,
                                 "p1_filterbit": 17,  # NanoAOD v15 electron bit 17 = 1e-1tau PNet (bit 2 = WPLoose never fires)
                                 "p2_filterbit": "1, 4, 12",
                                 **electron_tau_cross_trigger_defaults,
                             },
                         ]
-                        for era in ["2025", "2026"]
+                        for era in ["2024", "2025", "2026"]
                     },
-                    "2024": [
-                        {
-                            "flagname": "trg_cross_ele24tau30_hps",
-                            "hlt_path": "HLT_Ele24_eta2p1_WPTight_Gsf_LooseDeepTauPFTauHPS30_eta2p1_CrossL1",
-                            "p1_ptcut": 25,
-                            "p2_ptcut": 35,
-                            "p1_etacut": 2.1,
-                            "p2_etacut": 2.1,
-                            "p1_filterbit": 7,  # NanoAOD v15 electron bit 7 = 1e-1tau
-                            "p2_filterbit": "3, 12",
-                            **electron_tau_cross_trigger_defaults,
-                        },
-                    ],
                     "2018": [
                         {
                             "flagname": "trg_cross_ele24tau30_hps",
@@ -912,7 +889,7 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
         {
             "trigger_single_flag": "trg_single_ele30",
             "trigger_cross_flag": EraModifier(
-                {"2025": "trg_cross_ele24tau30_pnet", "2026": "trg_cross_ele24tau30_pnet"},
+                {era: "trg_cross_ele24tau30_pnet" for era in ["2024", "2025", "2026"]},
                 default="trg_cross_ele24tau30_hps",
             ),
             "trigger_electron_single_path": "HLT_SF_Ele30_MVAiso90ID",
@@ -934,7 +911,7 @@ def add_diTauTriggerSetup(configuration: Configuration) -> Configuration:
         {
             "trigger_single_flag": "trg_single_mu24",
             "trigger_cross_flag": EraModifier(
-                {"2025": "trg_cross_mu20tau27_pnet", "2026": "trg_cross_mu20tau27_pnet"},
+                {era: "trg_cross_mu20tau27_pnet" for era in ["2024", "2025", "2026"]},
                 default="trg_cross_mu20tau27_hps",
             ),
             "trigger_muon_variation": "nominal",
