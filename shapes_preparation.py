@@ -555,35 +555,30 @@ def add_selection(
             ["em"], [q.SR_mask, q.SR_mask_ss, q.gen_category_T, q.gen_category_L]
         )
 
-    if "mm" in scopes:
+    if ll_scopes := [s for s in ["mm", "ee"] if s in scopes]:
+        configuration.add_config_parameters(ll_scopes, {"tau_lepton_gen_match": 4})
+        if "ee" in ll_scopes:
+            configuration.add_config_parameters(["ee"], {"tau_lepton_gen_match": 3})
+        for scope in ll_scopes:
+            configuration.add_producers(scope, _presel_trigger_producers(configuration, scope, era))
         configuration.add_producers(
-            ["mm"],
+            ll_scopes,
             [
                 selection.ChargeProduct,
                 selection.OppositeSignFlag,
+                selection.SameSignFlag,
                 *([] if era in RUN2_ERAS else [selection.JetVetoMapFlag]),
                 selection.NoExtraElectronFlag,
                 selection.NoExtraMuonFlag,
-                *_presel_trigger_producers(configuration, "mm", era),
-                selection.SR_mask_mm_Run2 if era in RUN2_ERAS else selection.SR_mask_mm,
+                selection.SRMaskLLSwitch.get(era),
+                selection.SRMaskSsLLSwitch.get(era),
+                selection._gen_category_T_leg1_ll,
+                selection._gen_category_T_leg2_ll,
+                selection.gen_category_T_ll,
+                selection.gen_category_L_ll,
             ],
         )
-        configuration.add_outputs(["mm"], [q.SR_mask])
-
-    if "ee" in scopes:
-        configuration.add_producers(
-            ["ee"],
-            [
-                selection.ChargeProduct,
-                selection.OppositeSignFlag,
-                *([] if era in RUN2_ERAS else [selection.JetVetoMapFlag]),
-                selection.NoExtraElectronFlag,
-                selection.NoExtraMuonFlag,
-                *_presel_trigger_producers(configuration, "ee", era),
-                selection.SR_mask_ee_Run2 if era in RUN2_ERAS else selection.SR_mask_ee,
-            ],
-        )
-        configuration.add_outputs(["ee"], [q.SR_mask])
+        configuration.add_outputs(ll_scopes, [q.SR_mask, q.SR_mask_ss, q.gen_category_T, q.gen_category_L])
 
     #####################
     # Run 2 modifications
@@ -594,6 +589,7 @@ def add_selection(
         (["et", "mt"], AppendProducer, [selection.LepIsoQCDWindowFlag_Run2], {"eras": RUN2_ERAS}),
         # no gen matching in data/embedding n-tuples
         *[([scope], RemoveProducer, producers, {"samples": ["data", "embedding", "embedding_mc"]}) for scope, producers in GEN_CATEGORY_PRODUCERS.items()],
+        (["mm", "ee"], RemoveProducer, [selection._gen_category_T_leg1_ll, selection._gen_category_T_leg2_ll, selection.gen_category_T_ll, selection.gen_category_L_ll], {"samples": ["data", "embedding", "embedding_mc"]}),
     ]:
         mod_scopes = [s for s in mod_scopes if s in scopes]
         if mod_scopes:

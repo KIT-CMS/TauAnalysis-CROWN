@@ -648,9 +648,11 @@ def add_Variations(configuration: Configuration, sample: str, era: str) -> Confi
     # uncorrelated with the taus, and the lepton and jet legs are decorrelated between the years.
     if int(era[:4]) >= 2022:
         with defaults(exclude_samples=["data", "embedding", "embedding_mc"]):
-            add_shift(name=f"CMS_eff_e_trigger_{shift_era_tag}", scopes="et", shift_key="trigger_electron_variation", shift_map={"Up": "sfup", "Down": "sfdown"}, producers=[scalefactors.ElectronTriggerSF])
+            add_shift(name=f"CMS_eff_e_trigger_{shift_era_tag}", scopes=("et", "ee"), shift_key="trigger_electron_variation", shift_map={"Up": "sfup", "Down": "sfdown"},
+                      producers={"et": [scalefactors.ElectronTriggerSF], "ee": [scalefactors.SingleElectronTriggerSF_ee]})
             # MUO scheme: syst correlated across eras, stat per era
-            with defaults(scopes=("mt", "em"), shift_key="trigger_muon_variation", producers={"mt": [scalefactors.MuonTriggerSF], "em": [scalefactors.SingleMuonTriggerSF_em]}):
+            with defaults(scopes=("mt", "em", "mm"), shift_key="trigger_muon_variation",
+                          producers={"mt": [scalefactors.MuonTriggerSF], "em": [scalefactors.SingleMuonTriggerSF_em], "mm": [scalefactors.SingleMuonTriggerSF_mm]}):
                 add_shift(name="CMS_eff_m_trigger_syst", shift_map={"Up": "systonlyup", "Down": "systonlydown"})
                 add_shift(name=f"CMS_eff_m_trigger_stat_{shift_era_tag}", shift_map={"Up": "statup", "Down": "statdown"})
             # tau legs (TauPOG combined up/down of the SF)
