@@ -16,7 +16,7 @@ TrigObj_collection = [
 ####################
 with defaults(output="flagname"):
     with defaults(
-        call='''trigger::experimental::ObjectFlag(
+        call='''trigger::ObjectFlag(
             {df},
             {output},
             {input_vec},
@@ -37,7 +37,7 @@ with defaults(output="flagname"):
         with defaults(input=[q.p4_2] + TrigObj_collection):
             EMGenerateSingleMuonTriggerFlags = EVP(scopes=["em"], vec_config="singlemuon_trigger")
     with defaults(
-        call='''trigger::experimental::ObjectFlag(
+        call='''trigger::ObjectFlag(
             {df},
             {output},
             {input_vec},
@@ -56,7 +56,7 @@ with defaults(output="flagname"):
             MuMuGenerateDoubleMuonTriggerFlags = EVP(scopes=["mm"], vec_config="doublemuon_trigger")
             ElElGenerateDoubleMuonTriggerFlags = EVP(scopes=["ee"], vec_config="doubleelectron_trigger")
     with defaults(
-        call='''trigger::experimental::ObjectFlag(
+        call='''trigger::ObjectFlag(
             {df},
             {output},
             {input_vec},
@@ -72,7 +72,7 @@ with defaults(output="flagname"):
             # trigger objects belonging to the same HLT filter
             TTGenerateDoubleTauJetTriggerFlags = EVP(scopes=["tt"], vec_config="doubletau_jet_trigger")
     with defaults(
-        call='''trigger::experimental::ObjectFlag(
+        call='''trigger::ObjectFlag(
             {df},
             {output},
             {input_vec},
